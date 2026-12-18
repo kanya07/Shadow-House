@@ -205,6 +205,13 @@
         ctx.fillRect(clue.x - 5, clue.y - 5 + bob, 10, 2);
         ctx.fillRect(clue.x - 5, clue.y + bob, 10, 2);
         ctx.fillRect(clue.x - 5, clue.y + 5 + bob, 7, 2);
+
+        if (SH.Collision.distance(state.player.x, state.player.y, clue.x, clue.y) < 135) {
+          ctx.fillStyle = "#bae6fd";
+          ctx.font = "bold 11px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(clue.label, clue.x, clue.y - 17 + bob);
+        }
         ctx.restore();
       });
     }

@@ -38,6 +38,15 @@
       this.canvas.addEventListener("pointerdown", (e) => this.onCanvasPointer(e));
 
       this.hud.el.btnRestart.addEventListener("click", () => this.restartLevel());
+      const pulseBtn = document.getElementById("btn-pulse");
+      if (pulseBtn) {
+        pulseBtn.addEventListener("click", () => {
+          if (this.mode === "playing") {
+            this.sound.ensureContext();
+            SH.Entities.triggerFlashPulse(this.state, this.sound, (pts) => this.addScore(pts));
+          }
+        });
+      }
       this.hud.el.btnMute.addEventListener("click", () => {
         const muted = this.sound.toggleMute();
         this.hud.setMuteLabel(muted);
@@ -61,6 +70,8 @@
         } else if (k === "r") {
           this.restartLevel();
         }
+      } else if (k === "enter" && this.hud.el.btnPrimary && this.hud.el.btnPrimary.onclick) {
+        this.hud.el.btnPrimary.onclick();
       }
     }
 
