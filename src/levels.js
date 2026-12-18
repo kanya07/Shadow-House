@@ -230,6 +230,62 @@
         { x: 325, y: 160, w: 250, h: 215 }
       ],
       stalker: null
+    },
+    {
+      id: 6,
+      name: "Attic Heart",
+      subtitle: "Final room! Keep the lights bright to slow the Shadow Stalker.",
+      hint: "The red Shadow Stalker slows down in bright light. Grab 5 clues and escape!",
+      timeLimit: 90,
+      darknessRate: 30,
+      ambientDarkness: 0.88,
+      playerSpawn: { x: 80, y: 270 },
+      door: { x: 834, y: 244, w: 40, h: 52 },
+      walls: [
+        { x: 240, y: 18, w: 22, h: 140 },
+        { x: 240, y: 380, w: 22, h: 142 },
+        { x: 638, y: 18, w: 22, h: 140 },
+        { x: 638, y: 380, w: 22, h: 142 },
+        { x: 380, y: 258, w: 140, h: 24 }
+      ],
+      shiftingWalls: [
+        { x1: 240, y1: 172, x2: 240, y2: 272, w: 22, h: 95, period: 4.8, phase: 0 },
+        { x1: 638, y1: 272, x2: 638, y2: 172, w: 22, h: 95, period: 4.8, phase: 2.4 }
+      ],
+      lamps: [
+        { id: "6-A", x: 130, y: 95, charge: 100, drainRate: 5.5 },
+        { id: "6-B", x: 130, y: 445, charge: 80, drainRate: 5.5 },
+        { id: "6-C", x: 450, y: 90, charge: 90, drainRate: 5.8 },
+        { id: "6-D", x: 450, y: 450, charge: 70, drainRate: 5.8 },
+        { id: "6-E", x: 755, y: 95, charge: 65, drainRate: 5.5 },
+        { id: "6-F", x: 755, y: 445, charge: 65, drainRate: 5.5 }
+      ],
+      breakers: [
+        { x: 325, y: 270, links: ["6-A", "6-B", "6-C"], cooldown: 0 },
+        { x: 575, y: 270, links: ["6-D", "6-E", "6-F"], cooldown: 0 }
+      ],
+      clues: [
+        { x: 120, y: 175, label: "Attic Photo" },
+        { x: 450, y: 195, label: "Music Box" },
+        { x: 450, y: 345, label: "Gold Locket" },
+        { x: 760, y: 165, label: "Lantern Oil" },
+        { x: 760, y: 375, label: "Master Key" }
+      ],
+      wisps: [
+        {
+          speed: 90,
+          waypoints: [
+            { x: 330, y: 125 },
+            { x: 570, y: 125 },
+            { x: 570, y: 415 },
+            { x: 330, y: 415 }
+          ]
+        }
+      ],
+      drafts: [
+        { x: 375, y: 165, w: 150, h: 210 }
+      ],
+      stalker: { x: 760, y: 270, speed: 66, brightSpeed: 36 }
     }
   ];
 
