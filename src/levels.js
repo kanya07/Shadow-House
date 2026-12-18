@@ -170,6 +170,66 @@
       ],
       drafts: [],
       stalker: null
+    },
+    {
+      id: 5,
+      name: "Whispering Library",
+      subtitle: "Cold drafts drain middle lamps faster. Watch shifting bookshelves!",
+      hint: "Icy blue drafts dim nearby lamps quickly. Keep outer and center lamps bright!",
+      timeLimit: 80,
+      darknessRate: 28,
+      ambientDarkness: 0.86,
+      playerSpawn: { x: 80, y: 270 },
+      door: { x: 834, y: 244, w: 40, h: 52 },
+      walls: [
+        { x: 185, y: 110, w: 155, h: 24 },
+        { x: 560, y: 110, w: 155, h: 24 },
+        { x: 185, y: 405, w: 155, h: 24 },
+        { x: 560, y: 405, w: 155, h: 24 },
+        { x: 432, y: 215, w: 36, h: 110 }
+      ],
+      shiftingWalls: [
+        { x1: 350, y1: 110, x2: 445, y2: 110, w: 105, h: 24, period: 5.0, phase: 0 },
+        { x1: 445, y1: 405, x2: 350, y2: 405, w: 105, h: 24, period: 5.0, phase: 2.5 }
+      ],
+      lamps: [
+        { id: "5-A", x: 100, y: 75, charge: 100, drainRate: 5.2 },
+        { id: "5-B", x: 100, y: 465, charge: 80, drainRate: 5.2 },
+        { id: "5-C", x: 450, y: 175, charge: 75, drainRate: 7.5 },
+        { id: "5-D", x: 785, y: 75, charge: 70, drainRate: 5.4 },
+        { id: "5-E", x: 785, y: 465, charge: 65, drainRate: 5.4 }
+      ],
+      breakers: [
+        { x: 450, y: 365, links: ["5-C", "5-D", "5-E"], cooldown: 0 }
+      ],
+      clues: [
+        { x: 260, y: 65, label: "Red Book" },
+        { x: 640, y: 65, label: "Ink Jar" },
+        { x: 260, y: 475, label: "Page Six" },
+        { x: 640, y: 475, label: "Study Key" }
+      ],
+      wisps: [
+        {
+          speed: 92,
+          waypoints: [
+            { x: 250, y: 200 },
+            { x: 650, y: 200 },
+            { x: 650, y: 345 },
+            { x: 250, y: 345 }
+          ]
+        },
+        {
+          speed: 88,
+          waypoints: [
+            { x: 755, y: 165 },
+            { x: 755, y: 380 }
+          ]
+        }
+      ],
+      drafts: [
+        { x: 325, y: 160, w: 250, h: 215 }
+      ],
+      stalker: null
     }
   ];
 
