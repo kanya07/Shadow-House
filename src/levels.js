@@ -67,6 +67,51 @@
       wisps: [],
       drafts: [],
       stalker: null
+    },
+    {
+      id: 3,
+      name: "Flickering Dining Hall",
+      subtitle: "Shadow wisps dim your lamps! Use Space or E to stun them.",
+      hint: "Keep moving around the long table. Press Space or E when a purple wisp gets close!",
+      timeLimit: 70,
+      darknessRate: 25,
+      ambientDarkness: 0.81,
+      playerSpawn: { x: 80, y: 440 },
+      door: { x: 834, y: 70, w: 40, h: 52 },
+      walls: [
+        { x: 250, y: 215, w: 400, h: 48 },
+        { x: 220, y: 18, w: 22, h: 120 },
+        { x: 658, y: 390, w: 22, h: 132 }
+      ],
+      shiftingWalls: [
+        { x1: 350, y1: 110, x2: 520, y2: 110, w: 110, h: 22, period: 6.0, phase: 0 },
+        { x1: 520, y1: 365, x2: 350, y2: 365, w: 110, h: 22, period: 6.0, phase: 3.0 }
+      ],
+      lamps: [
+        { id: "3-A", x: 120, y: 115, charge: 90, drainRate: 5.0 },
+        { id: "3-B", x: 450, y: 72, charge: 75, drainRate: 5.0 },
+        { id: "3-C", x: 450, y: 465, charge: 95, drainRate: 5.0 },
+        { id: "3-D", x: 775, y: 420, charge: 65, drainRate: 5.2 }
+      ],
+      breakers: [],
+      clues: [
+        { x: 125, y: 265, label: "Candle Cup" },
+        { x: 450, y: 310, label: "Guest List" },
+        { x: 770, y: 235, label: "Dining Key" }
+      ],
+      wisps: [
+        {
+          speed: 82,
+          waypoints: [
+            { x: 165, y: 135 },
+            { x: 740, y: 135 },
+            { x: 740, y: 395 },
+            { x: 165, y: 395 }
+          ]
+        }
+      ],
+      drafts: [],
+      stalker: null
     }
   ];
 
