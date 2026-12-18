@@ -351,6 +351,107 @@
       }
     }
 
+    cutLightHole(lctx, x, y, radius, strength = 1) {
+      const grad = lctx.createRadialGradient(x, y, radius * 0.15, x, y, radius);
+      grad.addColorStop(0, `rgba(0, 0, 0, ${strength})`);
+      grad.addColorStop(0.65, `rgba(0, 0, 0, ${strength * 0.6})`);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      lctx.fillStyle = grad;
+      lctx.beginPath();
+      lctx.arc(x, y, radius, 0, Math.PI * 2);
+      lctx.fill();
+    }
+
+    drawLightingMask(ctx, state) {
+      if (!this.lightCtx) return;
+      const C = SH.CONSTANTS;
+      const lctx = this.lightCtx;
+      const p = state.player;
+
+      lctx.save();
+      lctx.globalCompositeOperation = "source-over";
+      lctx.clearRect(0, 0, C.CANVAS_WIDTH, C.CANVAS_HEIGHT);
+
+      const extraDark = (state.darknessMeter / 100) * 0.22;
+      const alpha = Math.min(0.95, state.level.ambientDarkness + extraDark);
+      lctx.fillStyle = `rgba(4, 5, 11, ${alpha})`;
+      lctx.fillRect(0, 0, C.CANVAS_WIDTH, C.CANVAS_HEIGHT);
+
+      lctx.globalCompositeOperation = "destination-out";
+
+      // Player lantern glow
+      this.cutLightHole(lctx, p.x, p.y, C.PLAYER_FLASHLIGHT_RADIUS, 0.96);
+
+      // Active house lamps
+      state.lamps.forEach((lamp) => {
+        if (!lamp.active) return;
+        const flicker = lamp.charge < 25 ? Math.sin(lamp.flickerPhase * 2) * 10 : 0;
+        const r = Math.max(75, C.LAMP_LIGHT_RADIUS * (0.55 + 0.45 * (lamp.charge / 100)) + flicker);
+        this.cutLightHole(lctx, lamp.x, lamp.y, r, 0.98);
+      });
+
+      // Clues have a subtle glint so exploration stays fair
+      state.clues.forEach((clue) => {
+        if (!clue.collected) {
+          this.cutLightHole(lctx, clue.x, clue.y, 44, 0.55);
+        }
+      });
+
+      // Open door glow
+      if (state.doorUnlocked) {
+        const d = state.level.door;
+        this.cutLightHole(lctx, d.x + d.w / 2, d.y + d.h / 2, 95, 0.9);
+      }
+
+      lctx.restore();
+      ctx.drawImage(this.lightCanvas, 0, 0);
+    }
+
+    drawEffectsAndAlerts(ctx, state) {
+      const C = SH.CONSTANTS;
+
+      state.particles.forEach((pt) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      state.floatingTexts.forEach((ft) => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life / (ft.maxLife * 0.5));
+        ctx.fillStyle = ft.color;
+        ctx.font = "bold 14px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      if (state.darknessMeter > 4) {
+        ctx.save();
+        const w = 310;
+        const x = (C.CANVAS_WIDTH - w) / 2;
+        ctx.fillStyle = "rgba(127, 29, 29, 0.85)";
+        ctx.fillRect(x, 26, w, 34);
+        ctx.strokeStyle = "#fca5a5";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, 26, w, 34);
+        ctx.fillStyle = "#fef2f2";
+        ctx.font = "bold 13px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("No lights on! Turn on a lamp fast!", C.CANVAS_WIDTH / 2, 43);
+
+        ctx.fillStyle = "#450a0a";
+        ctx.fillRect(x + 14, 50, w - 28, 5);
+        ctx.fillStyle = "#f87171";
+        ctx.fillRect(x + 14, 50, ((w - 28) * state.darknessMeter) / 100, 5);
+        ctx.restore();
+      }
+    }
+
     render(state) {
       const ctx = this.ctx;
       this.drawFloorAndDrafts(ctx, state);
@@ -359,6 +460,8 @@
       this.drawLampsBreakersClues(ctx, state);
       this.drawEnemies(ctx, state);
       this.drawPlayer(ctx, state);
+      this.drawLightingMask(ctx, state);
+      this.drawEffectsAndAlerts(ctx, state);
     }
   }
 
