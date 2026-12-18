@@ -69,6 +69,58 @@
     setMuteLabel(muted) {
       this.el.btnMute.textContent = muted ? "Sound: Off" : "Sound: On";
     }
+
+    hideOverlay() {
+      this.el.overlay.classList.add("hidden");
+    }
+
+    showOverlay({
+      tag,
+      title,
+      desc,
+      showTips = false,
+      showLevels = false,
+      levels = [],
+      onSelectLevel = null,
+      primaryLabel = "Continue",
+      onPrimary = null,
+      secondaryLabel = null,
+      onSecondary = null
+    }) {
+      this.el.overlayTag.textContent = tag;
+      this.el.overlayTitle.textContent = title;
+      this.el.overlayDesc.textContent = desc;
+      this.el.overlayTips.classList.toggle("hidden", !showTips);
+      this.el.levelGrid.classList.toggle("hidden", !showLevels);
+
+      if (showLevels) {
+        this.el.levelGrid.innerHTML = "";
+        levels.forEach((lvl, idx) => {
+          const btn = this.doc.createElement("button");
+          btn.type = "button";
+          btn.className = "level-btn";
+          btn.innerHTML = `<strong>Room ${lvl.id}: ${lvl.name}</strong><small>${lvl.timeLimit}s &bull; ${lvl.clues.length} clues &bull; ${lvl.lamps.length} lamps</small>`;
+          btn.addEventListener("click", () => {
+            if (onSelectLevel) onSelectLevel(idx);
+          });
+          this.el.levelGrid.appendChild(btn);
+        });
+      }
+
+      this.el.btnPrimary.textContent = primaryLabel;
+      this.el.btnPrimary.onclick = onPrimary;
+
+      if (secondaryLabel && onSecondary) {
+        this.el.btnSecondary.textContent = secondaryLabel;
+        this.el.btnSecondary.classList.remove("hidden");
+        this.el.btnSecondary.onclick = onSecondary;
+      } else {
+        this.el.btnSecondary.classList.add("hidden");
+        this.el.btnSecondary.onclick = null;
+      }
+
+      this.el.overlay.classList.remove("hidden");
+    }
   }
 
   SH.HudController = HudController;
