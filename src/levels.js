@@ -31,6 +31,42 @@
       wisps: [],
       drafts: [],
       stalker: null
+    },
+    {
+      id: 2,
+      name: "Shifting Parlor",
+      subtitle: "Walls slide and time ticks down. Keep the parlor lights glowing!",
+      hint: "Watch for yellow wall flashes before they move. Beat the 65s countdown!",
+      timeLimit: 65,
+      darknessRate: 24,
+      ambientDarkness: 0.78,
+      playerSpawn: { x: 85, y: 270 },
+      door: { x: 834, y: 244, w: 40, h: 52 },
+      walls: [
+        { x: 310, y: 18, w: 22, h: 80 },
+        { x: 310, y: 440, w: 22, h: 82 },
+        { x: 575, y: 18, w: 22, h: 75 },
+        { x: 575, y: 445, w: 22, h: 77 }
+      ],
+      shiftingWalls: [
+        { x1: 310, y1: 105, x2: 310, y2: 280, w: 22, h: 150, period: 5.6, phase: 0 },
+        { x1: 575, y1: 280, x2: 575, y2: 105, w: 22, h: 150, period: 5.6, phase: 2.8 }
+      ],
+      lamps: [
+        { id: "2-A", x: 155, y: 115, charge: 100, drainRate: 5.2 },
+        { id: "2-B", x: 165, y: 425, charge: 70, drainRate: 5.2 },
+        { id: "2-C", x: 445, y: 270, charge: 85, drainRate: 5.2 },
+        { id: "2-D", x: 735, y: 130, charge: 55, drainRate: 5.4 }
+      ],
+      breakers: [],
+      clues: [
+        { x: 445, y: 95, label: "Parlor Diary" },
+        { x: 445, y: 445, label: "Silver Ring" },
+        { x: 745, y: 425, label: "Door Latch" }
+      ],
+      wisps: [],
+      drafts: [],
+      stalker: null
     }
   ];
 
