@@ -112,6 +112,64 @@
       ],
       drafts: [],
       stalker: null
+    },
+    {
+      id: 4,
+      name: "Basement Fuse Maze",
+      subtitle: "Flip orange breaker boxes to boost two lamps at once!",
+      hint: "Orange breaker boxes recharge linked lamps fast. Watch the two wisps!",
+      timeLimit: 75,
+      darknessRate: 26,
+      ambientDarkness: 0.84,
+      playerSpawn: { x: 80, y: 85 },
+      door: { x: 834, y: 442, w: 40, h: 52 },
+      walls: [
+        { x: 245, y: 18, w: 22, h: 150 },
+        { x: 245, y: 372, w: 22, h: 150 },
+        { x: 470, y: 145, w: 22, h: 250 },
+        { x: 675, y: 18, w: 22, h: 150 },
+        { x: 675, y: 372, w: 22, h: 150 }
+      ],
+      shiftingWalls: [
+        { x1: 245, y1: 175, x2: 245, y2: 270, w: 22, h: 95, period: 5.2, phase: 0 },
+        { x1: 675, y1: 270, x2: 675, y2: 175, w: 22, h: 95, period: 5.2, phase: 2.6 }
+      ],
+      lamps: [
+        { id: "4-A", x: 135, y: 430, charge: 80, drainRate: 5.4 },
+        { id: "4-B", x: 365, y: 95, charge: 100, drainRate: 5.4 },
+        { id: "4-C", x: 575, y: 430, charge: 70, drainRate: 5.4 },
+        { id: "4-D", x: 785, y: 110, charge: 65, drainRate: 5.4 }
+      ],
+      breakers: [
+        { x: 135, y: 265, links: ["4-A", "4-B"], cooldown: 0 },
+        { x: 575, y: 110, links: ["4-C", "4-D"], cooldown: 0 }
+      ],
+      clues: [
+        { x: 120, y: 485, label: "Copper Fuse" },
+        { x: 365, y: 445, label: "Old Map" },
+        { x: 575, y: 265, label: "Tool Box" },
+        { x: 790, y: 260, label: "Cellar Key" }
+      ],
+      wisps: [
+        {
+          speed: 88,
+          waypoints: [
+            { x: 355, y: 165 },
+            { x: 355, y: 400 },
+            { x: 580, y: 400 },
+            { x: 580, y: 165 }
+          ]
+        },
+        {
+          speed: 80,
+          waypoints: [
+            { x: 760, y: 145 },
+            { x: 760, y: 400 }
+          ]
+        }
+      ],
+      drafts: [],
+      stalker: null
     }
   ];
 
