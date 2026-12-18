@@ -209,12 +209,156 @@
       });
     }
 
+    drawPlayer(ctx, state) {
+      const C = SH.CONSTANTS;
+      const p = state.player;
+      if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 12) % 2 === 0) {
+        return;
+      }
+
+      ctx.save();
+
+      // Flash pulse shockwave
+      if (p.pulseAnim > 0) {
+        const progress = 1 - p.pulseAnim / 0.45;
+        const rad = C.FLASH_PULSE_RADIUS * progress;
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - progress) * 0.85})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Click/tap move target indicator
+      if (p.moveTarget) {
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.moveTarget.x, p.moveTarget.y, 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Soft flashlight cone in facing direction
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      const coneGrad = ctx.createRadialGradient(8, 0, 4, 48, 0, 110);
+      coneGrad.addColorStop(0, "rgba(254, 240, 138, 0.34)");
+      coneGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.arc(6, 0, 115, -0.45, 0.45);
+      ctx.closePath();
+      ctx.fill();
+
+      const bob = Math.sin(p.walkBob) * 1.4;
+      // Coat shoulders
+      ctx.fillStyle = C.COLORS.playerCoat;
+      ctx.beginPath();
+      ctx.arc(0, bob, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Head / cap
+      ctx.fillStyle = C.COLORS.playerBody;
+      ctx.beginPath();
+      ctx.arc(2, bob, p.r * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Flashlight in hand
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(p.r - 3, 4 + bob, 9, 5);
+      ctx.restore();
+
+      // Pulse cooldown arc under player if cooling down
+      if (p.pulseCooldown > 0) {
+        const ratio = 1 - p.pulseCooldown / C.FLASH_PULSE_COOLDOWN;
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.6)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    drawEnemies(ctx, state) {
+      const C = SH.CONSTANTS;
+
+      // Shadow Wisps
+      state.wisps.forEach((w) => {
+        const stunned = w.stunTimer > 0;
+        const bob = Math.sin(w.pulsePhase) * 2.5;
+        ctx.save();
+        ctx.fillStyle = stunned ? "rgba(196, 181, 253, 0.25)" : "rgba(139, 92, 246, 0.35)";
+        ctx.beginPath();
+        ctx.arc(w.x, w.y + bob, w.r + 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = stunned ? "#94a3b8" : C.COLORS.wispBody;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y + bob, w.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ddd6fe";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Eyes
+        ctx.fillStyle = stunned ? "#334155" : "#fef08a";
+        ctx.beginPath();
+        ctx.arc(w.x - 4, w.y - 2 + bob, 2.3, 0, Math.PI * 2);
+        ctx.arc(w.x + 4, w.y - 2 + bob, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (stunned) {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "bold 10px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("STUN", w.x, w.y - w.r - 6);
+        }
+        ctx.restore();
+      });
+
+      // Shadow Stalker
+      if (state.stalker) {
+        const s = state.stalker;
+        const stunned = s.stunTimer > 0;
+        const bob = Math.sin(s.pulsePhase) * 2;
+        ctx.save();
+        ctx.fillStyle = stunned ? "rgba(148, 163, 184, 0.3)" : "rgba(239, 68, 68, 0.3)";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y + bob, s.r + 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = stunned ? "#64748b" : "#1f1224";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y + bob, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = stunned ? "#cbd5e1" : C.COLORS.stalkerBody;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = stunned ? "#cbd5e1" : "#f87171";
+        ctx.beginPath();
+        ctx.arc(s.x - 5, s.y - 3 + bob, 3, 0, Math.PI * 2);
+        ctx.arc(s.x + 5, s.y - 3 + bob, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     render(state) {
       const ctx = this.ctx;
       this.drawFloorAndDrafts(ctx, state);
       this.drawWalls(ctx, state);
       this.drawDoor(ctx, state);
       this.drawLampsBreakersClues(ctx, state);
+      this.drawEnemies(ctx, state);
+      this.drawPlayer(ctx, state);
     }
   }
 
