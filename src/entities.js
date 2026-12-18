@@ -308,6 +308,152 @@
     }
   }
 
+  function triggerFlashPulse(state, sound, onScore) {
+    const C = SH.CONSTANTS;
+    const Col = SH.Collision;
+    const p = state.player;
+    if (p.pulseCooldown > 0) return false;
+
+    p.pulseCooldown = C.FLASH_PULSE_COOLDOWN;
+    p.pulseAnim = 0.45;
+    sound.playPulse();
+    spawnBurst(state, p.x, p.y, "#fde68a", 16);
+
+    let hitCount = 0;
+    state.wisps.forEach((w) => {
+      if (Col.distance(p.x, p.y, w.x, w.y) <= C.FLASH_PULSE_RADIUS) {
+        w.stunTimer = C.FLASH_PULSE_STUN;
+        hitCount += 1;
+        spawnBurst(state, w.x, w.y, "#c4b5fd", 10);
+      }
+    });
+
+    if (state.stalker && Col.distance(p.x, p.y, state.stalker.x, state.stalker.y) <= C.FLASH_PULSE_RADIUS) {
+      state.stalker.stunTimer = C.FLASH_PULSE_STUN;
+      hitCount += 1;
+      spawnBurst(state, state.stalker.x, state.stalker.y, "#fca5a5", 12);
+    }
+
+    // Pulse also gives a brief warm boost to lamps in range
+    state.lamps.forEach((lamp) => {
+      if (Col.distance(p.x, p.y, lamp.x, lamp.y) <= C.FLASH_PULSE_RADIUS && lamp.active) {
+        lamp.charge = Math.min(100, lamp.charge + 18);
+      }
+    });
+
+    if (hitCount > 0) {
+      addFloatingText(state, p.x, p.y - 18, "Ghost Stunned! +30", "#c4b5fd");
+      onScore(30 * hitCount);
+    } else {
+      addFloatingText(state, p.x, p.y - 18, "Flash Pulse!", "#fde68a");
+    }
+
+    return true;
+  }
+
+  function damagePlayer(state, sourceX, sourceY, sound) {
+    const C = SH.CONSTANTS;
+    const p = state.player;
+    if (p.invulnTimer > 0) return;
+
+    p.hearts = Math.max(0, p.hearts - 1);
+    p.invulnTimer = C.PLAYER_INVULN_TIME;
+    sound.playHurt();
+    spawnBurst(state, p.x, p.y, "#f87171", 14);
+    addFloatingText(state, p.x, p.y - 16, "-1 Heart!", "#f87171");
+
+    const dx = p.x - sourceX;
+    const dy = p.y - sourceY;
+    const len = Math.hypot(dx, dy) || 1;
+    p.x += (dx / len) * 24;
+    p.y += (dy / len) * 24;
+  }
+
+  function updateEnemies(state, dt, sound) {
+    const C = SH.CONSTANTS;
+    const Col = SH.Collision;
+    const p = state.player;
+
+    state.wisps.forEach((w) => {
+      w.pulsePhase += dt * 5;
+      if (w.stunTimer > 0) {
+        w.stunTimer = Math.max(0, w.stunTimer - dt);
+        return;
+      }
+
+      const target = w.waypoints[w.wpIndex];
+      const dx = target.x - w.x;
+      const dy = target.y - w.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 4) {
+        w.wpIndex = (w.wpIndex + 1) % w.waypoints.length;
+      } else {
+        w.x += (dx / dist) * w.speed * dt;
+        w.y += (dy / dist) * w.speed * dt;
+      }
+
+      // Dim nearby lamps slightly when passing close
+      state.lamps.forEach((lamp) => {
+        if (lamp.active && Col.distance(w.x, w.y, lamp.x, lamp.y) < 42) {
+          lamp.charge = Math.max(0, lamp.charge - 18 * dt);
+        }
+      });
+
+      if (Col.distance(p.x, p.y, w.x, w.y) <= p.r + w.r - 2) {
+        damagePlayer(state, w.x, w.y, sound);
+      }
+    });
+
+    if (state.stalker) {
+      const s = state.stalker;
+      s.pulsePhase += dt * 4;
+      if (s.stunTimer > 0) {
+        s.stunTimer = Math.max(0, s.stunTimer - dt);
+      } else {
+        const activeCount = state.lamps.filter((l) => l.active).length;
+        const bright = activeCount >= Math.ceil(state.lamps.length * 0.5);
+        const spd = bright ? s.brightSpeed : s.speed;
+        const dx = p.x - s.x;
+        const dy = p.y - s.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        s.x += (dx / dist) * spd * dt;
+        s.y += (dy / dist) * spd * dt;
+
+        Col.resolveCircleWalls(
+          s,
+          getActiveWalls(state),
+          C.CANVAS_WIDTH,
+          C.CANVAS_HEIGHT,
+          C.WALL_THICKNESS
+        );
+      }
+
+      if (s.stunTimer <= 0 && Col.distance(p.x, p.y, s.x, s.y) <= p.r + s.r - 2) {
+        damagePlayer(state, s.x, s.y, sound);
+      }
+    }
+  }
+
+  function updateEffects(state, dt) {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.94;
+      pt.vy *= 0.94;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.y -= 26 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+    }
+  }
+
   SH.Entities = {
     createLevelState,
     addFloatingText,
@@ -315,6 +461,9 @@
     getActiveWalls,
     updatePlayer,
     updateLampsAndBreakers,
-    updateShiftingWalls
+    updateShiftingWalls,
+    triggerFlashPulse,
+    updateEnemies,
+    updateEffects
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
