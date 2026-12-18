@@ -262,12 +262,59 @@
     }
   }
 
+  function updateShiftingWalls(state) {
+    const C = SH.CONSTANTS;
+    const Col = SH.Collision;
+    const warnTime = C.SHIFT_WARN_TIME;
+
+    state.shiftingWalls.forEach((sw) => {
+      const half = sw.period / 2;
+      const moveDur = Math.min(1.2, half * 0.42);
+      const holdDur = half - moveDur;
+      const localT = (state.elapsed + sw.phase) % sw.period;
+
+      let progress = 0;
+      sw.warning = false;
+      sw.moving = false;
+
+      if (localT < holdDur) {
+        progress = 0;
+        if (localT >= holdDur - warnTime) sw.warning = true;
+      } else if (localT < half) {
+        const u = (localT - holdDur) / moveDur;
+        progress = u * u * (3 - 2 * u);
+        sw.moving = true;
+      } else if (localT < half + holdDur) {
+        progress = 1;
+        if (localT >= half + holdDur - warnTime) sw.warning = true;
+      } else {
+        const u = (localT - (half + holdDur)) / moveDur;
+        progress = 1 - u * u * (3 - 2 * u);
+        sw.moving = true;
+      }
+
+      sw.x = sw.x1 + (sw.x2 - sw.x1) * progress;
+      sw.y = sw.y1 + (sw.y2 - sw.y1) * progress;
+    });
+
+    if (state.shiftingWalls.length > 0) {
+      Col.resolveCircleWalls(
+        state.player,
+        getActiveWalls(state),
+        C.CANVAS_WIDTH,
+        C.CANVAS_HEIGHT,
+        C.WALL_THICKNESS
+      );
+    }
+  }
+
   SH.Entities = {
     createLevelState,
     addFloatingText,
     spawnBurst,
     getActiveWalls,
     updatePlayer,
-    updateLampsAndBreakers
+    updateLampsAndBreakers,
+    updateShiftingWalls
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
